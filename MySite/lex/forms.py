@@ -1,20 +1,18 @@
 # lex/forms.py
 from django import forms
+from captcha.fields import CaptchaField
 from .models import News, PracticeArea
 
 
 class NewsForm(forms.ModelForm):
     """
-    Форма для редактирования новости (связанная с моделью News)
-    Вариант 14: Редактирование через форму
+    Форма для добавления и редактирования новости.
     """
 
     class Meta:
         model = News
-        # Явно указываем поля (не используем '__all__' - плохая практика)
         fields = ['title', 'content', 'category', 'is_published', 'photo']
 
-        # Русские метки для полей
         labels = {
             'title': 'Заголовок новости',
             'content': 'Содержание новости',
@@ -23,35 +21,30 @@ class NewsForm(forms.ModelForm):
             'photo': 'Изображение',
         }
 
-        # Настройка виджетов для Bootstrap 5
         widgets = {
-            'title': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Введите заголовок новости'
-            }),
-            'content': forms.Textarea(attrs={
-                'class': 'form-control',
-                'rows': 10,
-                'placeholder': 'Введите текст новости'
-            }),
-            'category': forms.Select(attrs={
-                'class': 'form-select'
-            }),
-            'is_published': forms.CheckboxInput(attrs={
-                'class': 'form-check-input'
-            }),
-            'photo': forms.ClearableFileInput(attrs={
-                'class': 'form-control'
-            }),
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 10}),
+            'category': forms.Select(attrs={'class': 'form-select'}),
+            'is_published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'photo': forms.ClearableFileInput(attrs={'class': 'form-control'}),
         }
 
-    def __init__(self, *args, **kwargs):
-        """
-        Дополнительная настройка формы
-        """
-        super().__init__(*args, **kwargs)
-        # Делаем поле content обязательным (по умолчанию оно обязательное)
-        self.fields['content'].required = True
-        # Настройка выпадающего списка категорий
-        self.fields['category'].empty_label = "Выберите категорию"
-        self.fields['category'].queryset = PracticeArea.objects.all().order_by('name')
+
+class ContactForm(forms.Form):
+    """
+    Форма обратной связи с капчей (для лабораторной работы №15)
+    """
+    name = forms.CharField(
+        max_length=100,
+        label='Ваше имя',
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Введите ваше имя'})
+    )
+    email = forms.EmailField(
+        label='Email',
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'example@mail.ru'})
+    )
+    message = forms.CharField(
+        label='Сообщение',
+        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 5, 'placeholder': 'Введите ваше сообщение'})
+    )
+    captcha = CaptchaField(label='Введите код с картинки')

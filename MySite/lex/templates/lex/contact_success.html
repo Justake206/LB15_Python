@@ -1,0 +1,21 @@
+<!-- lex/templates/lex/contact_success.html -->
+{% extends 'lex/base.html' %}
+{% load lex_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block header %}✅ {{ title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card text-center">
+            <div class="card-body py-5">
+                <div class="display-1 text-success mb-4">✓</div>
+                <h3 class="card-title mb-3">Ваше сообщение успешно отправлено!</h3>
+                <p class="card-text lead">Мы свяжемся с вами в ближайшее время.</p>
+                <a href="{% url 'lex:index' %}" class="btn btn-primary mt-3">Вернуться на главную</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

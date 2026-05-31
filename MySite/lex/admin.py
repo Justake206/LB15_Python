@@ -1,15 +1,23 @@
 # lex/admin.py
 from django.contrib import admin
 from django.contrib.admin import ModelAdmin
+from django import forms
+from ckeditor_uploader.widgets import CKEditorUploadingWidget
 from .models import PracticeArea, Case, News, Comment
+from .admin_site import custom_admin_site
 
-# Пробуем импортировать кастомный AdminSite (если файл существует)
-try:
-    from .admin_site import custom_admin_site
 
-    HAS_CUSTOM_ADMIN = True
-except ImportError:
-    HAS_CUSTOM_ADMIN = False
+# ============================================
+# ФОРМА ДЛЯ CKEDITOR (ЛБ15)
+# ============================================
+
+class NewsAdminForm(forms.ModelForm):
+    """Форма для новостей с CKEditor для поля content"""
+    content = forms.CharField(widget=CKEditorUploadingWidget(), label='Содержание новости')
+
+    class Meta:
+        model = News
+        fields = '__all__'
 
 
 # ============================================
@@ -18,7 +26,8 @@ except ImportError:
 
 class BaseModelAdmin(ModelAdmin):
     """
-    Базовый класс для всех админ-моделей
+    Базовый класс для всех админ-моделей.
+    Скрывает массовое удаление для обычных пользователей.
     """
 
     def get_actions(self, request):
@@ -34,7 +43,7 @@ class BaseModelAdmin(ModelAdmin):
 
 
 # ============================================
-# АДМИН-КЛАССЫ ДЛЯ МОДЕЛЕЙ
+# АДМИН-КЛАСС ДЛЯ ПРАКТИКИ (ПРАКТИКА)
 # ============================================
 
 class PracticeAreaAdmin(BaseModelAdmin):
@@ -50,7 +59,12 @@ class PracticeAreaAdmin(BaseModelAdmin):
     description_short.short_description = 'Описание'
 
 
+# ============================================
+# АДМИН-КЛАСС ДЛЯ НОВОСТЕЙ
+# ============================================
+
 class NewsAdmin(BaseModelAdmin):
+    form = NewsAdminForm  # Используем форму с CKEditor
     list_display = ('id', 'title_short', 'category', 'is_published', 'views', 'created_at_short')
     list_display_links = ('title_short',)
     list_filter = ('is_published', 'category', 'created_at')
@@ -62,6 +76,7 @@ class NewsAdmin(BaseModelAdmin):
     # Включаем кнопку просмотра на сайте
     view_on_site = True
 
+    # Группировка полей на странице редактирования
     fieldsets = (
         ('Основная информация', {
             'fields': ('title', 'content', 'category', 'photo')
@@ -101,6 +116,10 @@ class NewsAdmin(BaseModelAdmin):
     make_unpublished.short_description = 'Снять с публикации выбранные новости'
 
 
+# ============================================
+# АДМИН-КЛАСС ДЛЯ КОММЕНТАРИЕВ
+# ============================================
+
 class CommentAdmin(BaseModelAdmin):
     list_display = ('id', 'news_short', 'author', 'rating', 'is_moderated', 'created_at_short')
     list_filter = ('is_moderated', 'rating', 'created_at')
@@ -133,6 +152,10 @@ class CommentAdmin(BaseModelAdmin):
     reject_comments.short_description = 'Отклонить выбранные комментарии'
 
 
+# ============================================
+# АДМИН-КЛАСС ДЛЯ СУДЕБНЫХ ДЕЛ
+# ============================================
+
 class CaseAdmin(BaseModelAdmin):
     list_display = ('case_number', 'title_short', 'client', 'practice_area', 'status', 'created_at')
     list_filter = ('status', 'practice_area', 'is_confidential')
@@ -149,7 +172,7 @@ class CaseAdmin(BaseModelAdmin):
 
 
 # ============================================
-# РЕГИСТРАЦИЯ В ОБЫЧНОЙ АДМИНКЕ
+# РЕГИСТРАЦИЯ МОДЕЛЕЙ В ОБЫЧНОЙ АДМИНКЕ
 # ============================================
 
 admin.site.register(PracticeArea, PracticeAreaAdmin)
@@ -158,11 +181,10 @@ admin.site.register(News, NewsAdmin)
 admin.site.register(Comment, CommentAdmin)
 
 # ============================================
-# РЕГИСТРАЦИЯ В КАСТОМНОЙ АДМИНКЕ (если есть)
+# РЕГИСТРАЦИЯ МОДЕЛЕЙ В КАСТОМНОЙ АДМИНКЕ
 # ============================================
 
-if HAS_CUSTOM_ADMIN:
-    custom_admin_site.register(PracticeArea, PracticeAreaAdmin)
-    custom_admin_site.register(Case, CaseAdmin)
-    custom_admin_site.register(News, NewsAdmin)
-    custom_admin_site.register(Comment, CommentAdmin)
+custom_admin_site.register(PracticeArea, PracticeAreaAdmin)
+custom_admin_site.register(Case, CaseAdmin)
+custom_admin_site.register(News, NewsAdmin)
+custom_admin_site.register(Comment, CommentAdmin)

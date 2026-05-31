@@ -1,7 +1,4 @@
-"""
-Django settings for MySite project.
-"""
-
+# MySite/settings.py
 from pathlib import Path
 import os
 
@@ -12,11 +9,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-6x6(#2tux#y5_#qq=aw+9bhje=y0%9%4nsduw#z+9zmle*3nh6'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-# ВРЕМЕННО ДЛЯ ПРОВЕРКИ 404 - меняем на False
 DEBUG = True
 
-# РАЗРЕШАЕМ ХОСТЫ ДЛЯ ПРОВЕРКИ
-#ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '0.0.0.0']
+ALLOWED_HOSTS = []
 
 # Application definition
 INSTALLED_APPS = [
@@ -27,6 +22,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'lex.apps.LexConfig',
+    'ckeditor',              # ДЛЯ ЛАБОРАТОРНОЙ №15
+    'ckeditor_uploader',     # ДЛЯ ЛАБОРАТОРНОЙ №15
+    'captcha',               # ДЛЯ ЛАБОРАТОРНОЙ №15
 ]
 
 MIDDLEWARE = [
@@ -104,3 +102,43 @@ MEDIA_URL = '/media/'
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# ============================================
+# НАСТРОЙКИ ДЛЯ ЛАБОРАТОРНОЙ РАБОТЫ №15
+# ============================================
+
+# CKEditor настройки
+CKEDITOR_UPLOAD_PATH = "uploads/"
+CKEDITOR_CONFIGS = {
+    'default': {
+        'toolbar': 'full',
+        'height': 400,
+        'width': '100%',
+        'extraPlugins': ','.join([
+            'uploadimage',
+            'image2',
+            'codesnippet',
+            'widget',
+            'lineutils',
+            'embed',
+        ]),
+        'removePlugins': 'stylesheetparser',
+    },
+}
+
+# Настройки капчи
+CAPTCHA_LETTER_ROTATION = (-35, 35)
+CAPTCHA_NOISE_FUNCTIONS = ('captcha.helpers.noise_arcs',)
+CAPTCHA_BACKGROUND_COLOR = '#f0f0f0'
+
+# Настройки кэширования (продвинутый уровень)
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': os.path.join(BASE_DIR, 'django_cache'),
+        'TIMEOUT': 60,
+        'OPTIONS': {
+            'MAX_ENTRIES': 1000,
+        },
+    }
+}

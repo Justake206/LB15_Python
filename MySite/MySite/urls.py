@@ -6,7 +6,7 @@ from django.conf.urls.static import static
 from django.http import HttpResponse
 from django.conf.urls import handler404
 
-# Импорт кастомного AdminSite (для продвинутого уровня ЛБ14)
+# Импорт кастомного AdminSite
 from lex.admin_site import custom_admin_site
 
 # Кастомная страница 404
@@ -43,21 +43,23 @@ def home(request):
         <h1>Добро пожаловать на сайт!</h1>
 
         <div class="app-section">
-            <h2>📱 Приложения:</h2>
+            <h2>Приложения:</h2>
             <ul>
-                <li><a href="/lex/">🏠 Приложение Lex</a></li>
-                <li><a href="/lex-admin/">🎨 Кастомная админ-панель</a></li>
+                <li><a href="/lex/">Приложение Lex</a></li>
+                <li><a href="/admin/">Обычная админ-панель</a></li>
+                <li><a href="/lex-admin/">Кастомная админ-панель</a></li>
             </ul>
         </div>
 
         <div class="app-section">
-            <h2>🔗 Страницы приложения Lex:</h2>
+            <h2>Страницы приложения Lex:</h2>
             <ul>
-                <li><a href="/lex/">🏠 Главная Lex</a></li>
-                <li><a href="/lex/test/">🧪 Тестовая страница</a></li>
-                <li><a href="/lex/about/">ℹ️ О нас</a></li>
-                <li><a href="/lex/news/">📰 Список новостей</a></li>
-                <li><a href="/lex/news/add/">➕ Добавить новость</a></li>
+                <li><a href="/lex/">Главная Lex</a></li>
+                <li><a href="/lex/test/">Тестовая страница</a></li>
+                <li><a href="/lex/about/">О нас</a></li>
+                <li><a href="/lex/news/">Список новостей</a></li>
+                <li><a href="/lex/news/add/">Добавить новость</a></li>
+                <li><a href="/lex/contact/">Обратная связь</a></li>
             </ul>
         </div>
     </body>
@@ -69,6 +71,12 @@ urlpatterns = [
     # Админ-панели
     path('admin/', admin.site.urls),
     path('lex-admin/', custom_admin_site.urls),
+
+    # CKEditor (для загрузки изображений)
+    path('ckeditor/', include('ckeditor_uploader.urls')),
+
+    # Капча
+    path('captcha/', include('captcha.urls')),
 
     # Приложение Lex
     path('lex/', include('lex.urls')),
@@ -82,16 +90,6 @@ urlpatterns = [
 # ============================================
 
 if settings.DEBUG:
-    # Django Debug Toolbar - ОТКЛЮЧЕН
-    # (раскомментируйте если понадобится)
-    # try:
-    #     import debug_toolbar
-    #     urlpatterns = [
-    #         path('__debug__/', include(debug_toolbar.urls)),
-    #     ] + urlpatterns
-    # except ImportError:
-    #     pass
-
     # Обслуживание медиа-файлов
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 

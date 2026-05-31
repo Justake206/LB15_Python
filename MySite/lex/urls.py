@@ -1,16 +1,23 @@
 # lex/urls.py
 from django.urls import path
+from django.views.decorators.cache import cache_page
 from . import views
 
 app_name = 'lex'
 
 urlpatterns = [
     # ============================================
-    # ОСНОВНЫЕ МАРШРУТЫ (ПРЕДСТАВЛЕНИЯ НА ОСНОВЕ КЛАССОВ)
+    # ОСНОВНЫЕ МАРШРУТЫ (С КЭШИРОВАНИЕМ ДЛЯ ЛБ15)
     # ============================================
-    path('', views.HomeNews.as_view(), name='index'),
+    path('', cache_page(60)(views.HomeNews.as_view()), name='index'),
     path('test/', views.test, name='test'),
     path('about/', views.about, name='about'),
+
+    # ============================================
+    # ОБРАТНАЯ СВЯЗЬ (ЛАБОРАТОРНАЯ №15)
+    # ============================================
+    path('contact/', views.contact, name='contact'),
+    path('contact/success/', views.contact_success, name='contact_success'),
 
     # ============================================
     # МАРШРУТЫ ДЛЯ НОВОСТЕЙ
@@ -18,15 +25,7 @@ urlpatterns = [
     path('news/', views.news_list, name='news_list'),
     path('news/<int:pk>/', views.ViewNews.as_view(), name='news_detail'),
     path('news/category/<int:category_id>/', views.NewsByCategory.as_view(), name='news_by_category'),
-
-    # ============================================
-    # РЕДАКТИРОВАНИЕ НОВОСТИ (ИЗ ЛАБОРАТОРНОЙ №11)
-    # ============================================
     path('news/edit/<int:news_id>/', views.edit_news, name='edit_news'),
-
-    # ============================================
-    # ДОБАВЛЕНИЕ НОВОСТИ (CREATEVIEW - ЛАБОРАТОРНАЯ №12)
-    # ============================================
     path('news/add/', views.CreateNews.as_view(), name='add_news'),
 
     # ============================================
